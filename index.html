@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drupal-coder - поддержка сайтов на Drupal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: rgba(0, 0, 0, 0.85);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: #4a90e2;
+        }
+
+        .logo i {
+            margin-right: 8px;
+            font-size: 28px;
+        }
+
+        .nav-desktop {
+            display: none;
+        }
+
+        .nav-desktop ul {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-desktop ul li {
+            position: relative;
+            margin-left: 25px;
+        }
+
+        .nav-desktop ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-desktop ul li a:hover {
+            color: #4a90e2;
+        }
+
+        .nav-desktop ul li a i {
+            margin-left: 5px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #fff;
+            min-width: 220px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            padding: 10px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .dropdown-menu li {
+            margin: 0;
+        }
+
+        .dropdown-menu li a {
+            color: #333 !important;
+            padding: 10px 20px;
+            display: block;
+            font-size: 15px;
+        }
+
+        .dropdown-menu li a:hover {
+            background-color: #f5f5f5;
+            color: #4a90e2 !important;
+        }
+
+        .nav-desktop ul li:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .mobile-menu-toggle {
+            display: block;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            height: 100%;
+            background-color: #fff;
+            z-index: 1100;
+            padding: 20px;
+            overflow-y: auto;
+            transition: left 0.4s ease;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-menu.active {
+            left: 0;
+        }
+
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .mobile-menu-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .mobile-menu-logo span {
+            color: #4a90e2;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .mobile-nav ul {
+            list-style: none;
+        }
+
+        .mobile-nav ul li {
+            margin-bottom: 10px;
+        }
+
+        .mobile-nav ul li a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mobile-nav ul li a i {
+            font-size: 14px;
+            transition: transform 0.3s;
+        }
+
+        .mobile-nav ul li a.active i {
+            transform: rotate(180deg);
+        }
+
+        .mobile-submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            padding-left: 15px;
+        }
+
+        .mobile-submenu.active {
+            max-height: 500px;
+        }
+
+        .mobile-submenu li {
+            margin-bottom: 5px;
+        }
+
+        .mobile-submenu li a {
+            padding: 8px 0;
+            font-size: 15px;
+            font-weight: 400;
+            border-bottom: none;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Hero Section with Video */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .video-background video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: #4a90e2;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background-color: #4a90e2;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background-color: #3a7bc8;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #fff;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        .section-title p {
+            font-size: 18px;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Services */
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .service-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            background-color: #4a90e2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: #fff;
+            font-size: 30px;
+        }
+
+        .service-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        .service-card p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .feature-number {
+            min-width: 50px;
+            height: 50px;
+            background-color: #4a90e2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .feature-content h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .feature-content p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* Pricing */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .pricing-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .pricing-card.popular {
+            border-top: 4px solid #4a90e2;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4a90e2;
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .pricing-header {
+            margin-bottom: 25px;
+        }
+
+        .pricing-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .pricing-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #4a90e2;
+            margin-bottom: 5px;
+        }
+
+        .pricing-period {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .pricing-features li i {
+            color: #4a90e2;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        /* Team */
+        .team-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .team-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .team-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 20px;
+            border: 5px solid #f0f0f0;
+        }
+
+        .team-card h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            color: #222;
+        }
+
+        .team-card .position {
+            color: #4a90e2;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .team-card p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        /* Slider */
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .slide {
+            min-width: 100%;
+            padding: 40px;
+            background-color: #fff;
+        }
+
+        .slide-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .slide-icon {
+            font-size: 40px;
+            color: #4a90e2;
+            margin-bottom: 20px;
+        }
+
+        .slide-text {
+            font-size: 18px;
+            font-style: italic;
+            margin-bottom: 25px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .slide-author {
+            font-weight: 700;
+            color: #222;
+            font-size: 18px;
+        }
+
+        .slide-company {
+            color: #4a90e2;
+            font-size: 16px;
+        }
+
+        .slider-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .slider-prev, .slider-next {
+            background-color: #4a90e2;
+            color: #fff;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .slider-prev:hover, .slider-next:hover {
+            background-color: #3a7bc8;
+        }
+
+        .slider-dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .slider-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ddd;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .slider-dot.active {
+            background-color: #4a90e2;
+        }
+
+        /* FAQ */
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background-color: #fff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 20px 25px;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #222;
+            transition: background-color 0.3s;
+        }
+
+        .faq-question:hover {
+            background-color: #f9f9f9;
+        }
+
+        .faq-question i {
+            color: #4a90e2;
+            transition: transform 0.3s;
+        }
+
+        .faq-question.active i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s;
+            color: #666;
+            line-height: 1.7;
+        }
+
+        .faq-answer.active {
+            padding: 0 25px 25px;
+            max-height: 500px;
+        }
+
+        /* Contact Form */
+        .contact-form-container {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-submit {
+            text-align: center;
+        }
+
+        .form-message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .form-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .form-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #222;
+            color: #fff;
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .footer-logo span {
+            color: #4a90e2;
+        }
+
+        .footer-about p {
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .footer-contact h3, .footer-links h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .footer-contact p {
+            color: #aaa;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-contact p i {
+            margin-right: 10px;
+            color: #4a90e2;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links ul li a {
+            color: #aaa;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links ul li a:hover {
+            color: #4a90e2;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        /* Responsive Styles */
+        @media (min-width: 768px) {
+            .mobile-menu-toggle {
+                display: none;
+            }
+            
+            .nav-desktop {
+                display: block;
+            }
+            
+            .hero h1 {
+                font-size: 48px;
+            }
+            
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .pricing-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .team-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .footer-content {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .services-grid {
+                grid-template-columns: repeat(3, 2fr);
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .team-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 767px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            .section-title h2 {
+                font-size: 28px;
+            }
+            
+            .slide {
+                padding: 30px 20px;
+            }
+            
+            .contact-form-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo">
+                <i class="fas fa-cube"></i>
+                Drupal<span>-coder</span>
+            </a>
+            
+            <!-- Desktop Navigation -->
+            <nav class="nav-desktop">
+                <ul>
+                    <li>
+                        <a href="#">
+                            АДМИНИСТРИРОВАНИЕ <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#">МИГРАЦИЯ</a></li>
+                            <li><a href="#">БЭКАПЫ</a></li>
+                            <li><a href="#">АУДИТ БЕЗОПАСНОСТИ</a></li>
+                            <li><a href="#">ОПТИМИЗАЦИЯ СКОРОСТИ</a></li>
+                            <li><a href="#">ПЕРЕЕЗД НА HTTPS</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">ПРОДВИЖЕНИЕ</a></li>
+                    <li><a href="#">РЕКЛАМА</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <div class="mobile-menu-header">
+                <div class="mobile-menu-logo">Drupal<span>-coder</span></div>
+                <button class="close-menu" id="closeMenu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="mobile-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="mobile-menu-link" data-submenu="admin">
+                            АДМИНИСТРИРОВАНИЕ <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <ul class="mobile-submenu" id="adminSubmenu">
+                            <li><a href="#">МИГРАЦИЯ</a></li>
+                            <li><a href="#">БЭКАПЫ</a></li>
+                            <li><a href="#">АУДИТ БЕЗОПАСНОСТИ</a></li>
+                            <li><a href="#">ОПТИМИЗАЦИЯ СКОРОСТИ</a></li>
+                            <li><a href="#">ПЕРЕЕЗД НА HTTPS</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">ПРОДВИЖЕНИЕ</a></li>
+                    <li><a href="#">РЕКЛАМА</a></li>
+                    <li>
+                        <a href="#" class="mobile-menu-link" data-submenu="about">
+                            О НАС <i class="fas fa-chevron-down"></i>
+                        </a>
+                        <ul class="mobile-submenu" id="aboutSubmenu">
+                            <li><a href="#">КОМАНДА</a></li>
+                            <li><a href="#">БЛОГ</a></li>
+                            <li><a href="#">КУРСЫ DRUPAL</a></li>
+                            <li><a href="#">ПРОЕКТЫ</a></li>
+                            <li><a href="#">КОНТАКТЫ</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">КОМАНДА</a></li>
+                    <li><a href="#">БЛОГ</a></li>
+                    <li><a href="#">КУРСЫ DRUPAL</a></li>
+                    <li><a href="#">ПРОЕКТЫ</a></li>
+                    <li><a href="#">КОНТАКТЫ</a></li>
+                </ul>
+            </nav>
+        </div>
+        
+        <!-- Overlay -->
+        <div class="overlay" id="overlay"></div>
+    </header>
+
+    <!-- Hero Section with Video -->
+    <section class="hero">
+        <div class="video-background">
+            <!-- Video will be added via JavaScript -->
+            <div class="video-overlay"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <h1>Поддержка сайтов на <span>Drupal</span></h1>
+                <p>13 лет совершенствуем компетенции в Drupal поддержке! Разрабатываем и оптимизируем модули, расширяем функциональность сайтов, обновляем дизайн.</p>
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn">Обсудить проект</a>
+                    <a href="#services" class="btn btn-outline">Наши услуги</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>Наши услуги</h2>
+                <p>Мы предлагаем полный спектр услуг по разработке, поддержке и оптимизации сайтов на Drupal</p>
+            </div>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>Разработка модулей</h3>
+                    <p>Разрабатываем и оптимизируем модули, расширяем функциональность сайтов, обновляем дизайн.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Мобильная версия</h3>
+                    <p>Разработка мобильной версии сайта с адаптивным дизайном для корректного отображения на всех устройствах.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3>Интеграция с CRM</h3>
+                    <p>Интеграция с CRM, 1C, платежными системами и любыми веб-сервисами для расширения возможностей вашего сайта.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Аудит безопасности</h3>
+                    <p>Аудит и мониторинг безопасности Drupal сайтов для защиты от угроз и уязвимостей.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h3>Оптимизация скорости</h3>
+                    <p>Оптимизация и ускорение работы Drupal-сайтов для повышения конверсии и улучшения пользовательского опыта.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Веб-маркетинг</h3>
+                    <p>Веб-маркетинг, консультации и работы по SEO для продвижения вашего сайта в поисковых системах.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Преимущества работы с нами</h2>
+                <p>Мы предоставляем профессиональную поддержку сайтов на Drupal с гарантией качества и надежности</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-number">1</div>
+                    <div class="feature-content">
+                        <h3>Постановка задачи по Email</h3>
+                        <p>Удобная и привычная модель постановки задач, при которой задачи фиксируются и никогда не теряются.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">2</div>
+                    <div class="feature-content">
+                        <h3>Система Helpdesk - отчетность, прозрачность</h3>
+                        <p>Возможность посмотреть все заявки в работе и отработанные часы в личном кабинете через браузер.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">3</div>
+                    <div class="feature-content">
+                        <h3>Расширенная техническая поддержка</h3>
+                        <p>Возможность организации расширенной технической поддержки с 6:00 до 22:00 без выходных.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">4</div>
+                    <div class="feature-content">
+                        <h3>Персональный менеджер проекта</h3>
+                        <p>Ваш менеджер проекта всегда в курсе текущего состояния проекта и готов ответить на любые вопросы.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">5</div>
+                    <div class="feature-content">
+                        <h3>Удобные способы оплаты</h3>
+                        <p>Безналичный расчет по договору или электронные деньги: WebMoney, Яндекс.Деньги, Paypal.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">6</div>
+                    <div class="feature-content">
+                        <h3>Работаем с SLA и NDA</h3>
+                        <p>Работа в рамках соглашений о конфиденциальности и об уровне качества работ.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">7</div>
+                    <div class="feature-content">
+                        <h3>Штатные специалисты</h3>
+                        <p>Надежные штатные специалисты, никаких фрилансеров.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-number">8</div>
+                    <div class="feature-content">
+                        <h3>Удобные каналы связи</h3>
+                        <p>Консультации по телефону, скайпу, в мессенджерах.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing">
+        <div class="container">
+            <div class="section-title">
+                <h2>Тарифы</h2>
+                <p>Выберите подходящий тариф поддержки для вашего сайта на Drupal</p>
+            </div>
+            
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3 class="pricing-title">Стартовый</h3>
+                        <div class="pricing-price">6 000 ₽</div>
+                        <div class="pricing-period">в месяц</div>
+                    </div>
+                    
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Консультации и работы по SEO</li>
+                        <li><i class="fas fa-check"></i> Услуги дизайнера</li>
+                        <li><i class="fas fa-check"></i> НЕиспользованные оплаченные часы переносятся на следующий месяц</li>
+                    </ul>
+                    
+                    <a href="#contact" class="btn">Выбрать тариф</a>
+                </div>
+                
+                <div class="pricing-card popular">
+                    <div class="popular-badge">Популярный</div>
+                    <div class="pricing-header">
+                        <h3 class="pricing-title">Бизнес</h3>
+                        <div class="pricing-price">30 000 ₽</div>
+                        <div class="pricing-period">в месяц</div>
+                    </div>
+                    
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Консультации и работы по SEO</li>
+                        <li><i class="fas fa-check"></i> Услуги дизайнера</li>
+                        <li><i class="fas fa-check"></i> Высокое время реакции - до 2 рабочих дней</li>
+                        <li><i class="fas fa-check"></i> НЕиспользованные оплаченные часы не переносятся</li>
+                    </ul>
+                    
+                    <a href="#contact" class="btn">Выбрать тариф</a>
+                </div>
+                
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3 class="pricing-title">VIP</h3>
+                        <div class="pricing-price">270 000 ₽</div>
+                        <div class="pricing-period">в месяц</div>
+                    </div>
+                    
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Консультации и работы по SEO</li>
+                        <li><i class="fas fa-check"></i> Услуги дизайнера</li>
+                        <li><i class="fas fa-check"></i> Максимальное время реакции - в день обращения</li>
+                        <li><i class="fas fa-check"></i> НЕиспользованные оплаченные часы не переносятся</li>
+                    </ul>
+                    
+                    <a href="#contact" class="btn">Выбрать тариф</a>
+                </div>
+            </div>
+            
+            <div class="section-title" style="margin-top: 50px;">
+                <p>Если вам не подходят наши тарифы, оставьте заявку и мы предложим вам индивидуальный тариф</p>
+                <a href="#contact" class="btn" style="margin-top: 20px;">Получить индивидуальный тариф</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team">
+        <div class="container">
+            <div class="section-title">
+                <h2>Наша команда</h2>
+                <p>Профессиональные разработчики с опытом работы с Drupal более 10 лет</p>
+            </div>
+            
+            <div class="team-grid">
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Сергей Синица" class="team-img">
+                    <h3>Сергей Синица</h3>
+                    <div class="position">Руководитель отдела веб-разработки</div>
+                    <p>Кандидат технических наук, заместитель директора. Опыт работы с Drupal более 12 лет.</p>
+                </div>
+                
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/men/54.jpg" alt="Роман Агабеков" class="team-img">
+                    <h3>Роман Агабеков</h3>
+                    <div class="position">Руководитель отдела DevOPS, директор</div>
+                    <p>Специалист по серверной инфраструктуре и безопасности. Опыт работы с Drupal более 10 лет.</p>
+                </div>
+                
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/men/76.jpg" alt="Алексей Синица" class="team-img">
+                    <h3>Алексей Синица</h3>
+                    <div class="position">Руководитель отдела поддержки сайтов</div>
+                    <p>Специалист по технической поддержке и мониторингу. Опыт работы с Drupal более 8 лет.</p>
+                </div>
+                
+                <div class="team-card">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Дарья Бочарова" class="team-img">
+                    <h3>Дарья Бочарова</h3>
+                    <div class="position">Руководитель отдела продвижения</div>
+                    <p>Специалист по контекстной рекламе, контент-поддержке сайтов. Опыт работы с Drupal более 6 лет.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Slider -->
+    <section class="testimonials">
+        <div class="container">
+            <div class="section-title">
+                <h2>Отзывы клиентов</h2>
+                <p>Что говорят наши клиенты о сотрудничестве с нами</p>
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider" id="testimonialsSlider">
+                    <div class="slide">
+                        <div class="slide-content">
+                            <div class="slide-icon">
+                                <i class="fas fa-quote-left"></i>
+                            </div>
+                            <p class="slide-text">Долгие поиски единственного и неповторимого мастера на многостраничный сайт www.cielparfum.com, который был собран крайне некомпетентным программистом и раз в месяц стабильно грозил погибнуть, привели меня на сайт и в итоге, к ребятам из Drupal-coder. И вот уже практически полгода как не проходит и дня, чтобы я не порадовалась своему великолепно работающему сайту. Все, что не работало - от поиска до отображения меню. Провели редизайн - не отход от желаемого, но со своими существенными и качественными дополнениями.</p>
+                            <div class="slide-author">Светлана Жукова</div>
+                            <div class="slide-company">Руководитель отдела веб-проектов группы компаний «Ciel Parfum»</div>
+                        </div>
+                    </div>
+                    
+                    <div class="slide">
+                        <div class="slide-content">
+                            <div class="slide-icon">
+                                <i class="fas fa-quote-left"></i>
+                            </div>
+                            <p class="slide-text">Сотрудничаем с Drupal-coder уже более 3 лет. За это время они выполнили несколько крупных проектов по миграции и оптимизации наших сайтов. Все работы выполнены качественно и в срок. Особенно хочу отметить оперативность технической поддержки - проблемы решаются в день обращения. Рекомендую как надежного партнера для поддержки и развития сайтов на Drupal.</p>
+                            <div class="slide-author">Андрей Волков</div>
+                            <div class="slide-company">Технический директор строительной компании «ПроектСтрой»</div>
+                        </div>
+                    </div>
+                    
+                    <div class="slide">
+                        <div class="slide-content">
+                            <div class="slide-icon">
+                                <i class="fas fa-quote-left"></i>
+                            </div>
+                            <p class="slide-text">Наша компания перевела на сопровождение в Drupal-coder 5 сайтов. Ребята оперативно реагируют на запросы, предлагают решения по оптимизации и развитию проектов. За 2 года сотрудничества не было ни одного серьезного простоя сайтов. Все работы выполняются в рамках согласованного бюджета. Очень довольны качеством услуг и профессиональным подходом.</p>
+                            <div class="slide-author">Марина Ковалева</div>
+                            <div class="slide-company">Директор по маркетингу сети магазинов «Домотехника»</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="slider-controls">
+                    <button class="slider-prev" id="testimonialsPrev">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    
+                    <div class="slider-dots" id="testimonialsDots">
+                        <button class="slider-dot active" data-slide="0"></button>
+                        <button class="slider-dot" data-slide="1"></button>
+                        <button class="slider-dot" data-slide="2"></button>
+                    </div>
+                    
+                    <button class="slider-next" id="testimonialsNext">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq">
+        <div class="container">
+            <div class="section-title">
+                <h2>Часто задаваемые вопросы</h2>
+                <p>Ответы на самые популярные вопросы о нашей работе</p>
+            </div>
+            
+            <div class="faq-container">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Кто непосредственно занимается поддержкой?
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Сайты поддерживают штатные сотрудники ООО "Drupal-coder" г. Краснодар, прошедшие специальное обучение и имеющие опыт работы с Drupal от 4 до 15 лет: 8 веб-разработчиков, 2 специалиста по SEO, 4 системных администратора.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Как организована работа поддержки?
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Работа организована через систему Helpdesk. Вы можете оставлять заявки по email или через личный кабинет. Каждая заявка фиксируется, назначается исполнитель и отслеживается статус выполнения.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Что происходит когда отработаны все предусмотренные часы за месяц?
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Если все оплаченные часы исчерпаны, вы можете докупить дополнительные часы или дождаться следующего расчетного периода. По тарифу "Стартовый" неиспользованные часы переносятся на следующий месяц.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Что происходит когда не отработаны все предусмотренные часы за месяц?
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        По тарифу "Стартовый" неиспользованные оплаченные часы переносятся на следующий месяц. По тарифам "Бизнес" и "VIP" неиспользованные часы не переносятся.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        Сколько программистов выделяется на проект?
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Количество программистов зависит от сложности и объема задач. Обычно на проект выделяется от 1 до 3 специалистов разного профиля (разработчик, дизайнер, SEO-специалист).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="section-title">
+                <h2>Оставить заявку на поддержку сайта</h2>
+                <p>Заполните форму ниже и наш менеджер свяжется с вами в течение рабочего дня</p>
+            </div>
+            
+            <div class="contact-form-container">
+                <div id="formMessage" class="form-message"></div>
+                
+                <form id="contactForm" action="https://formcarry.com/s/kkKPet656A-" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="name">Ваше имя:</label>
+                        <input type="text" id="name" name="name" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Ваш email:</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Ваш телефон:</label>
+                        <input type="tel" id="phone" name="phone" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Сообщение:</label>
+                        <textarea id="message" name="message" class="form-control" placeholder="Опишите вашу задачу или вопрос..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tariff">Интересующий тариф:</label>
+                        <select id="tariff" name="tariff" class="form-control">
+                            <option value="">Выберите тариф</option>
+                            <option value="start">Стартовый (от 6 000 руб/мес)</option>
+                            <option value="business">Бизнес (от 30 000 руб/мес)</option>
+                            <option value="vip">VIP (от 270 000 руб/мес)</option>
+                            <option value="individual">Индивидуальный тариф</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-submit">
+                        <button type="submit" class="btn" id="submitBtn">Отправить заявку</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">Drupal<span>-coder</span></div>
+                    <p>13 лет совершенствуем компетенции в Drupal поддержке! Разрабатываем и оптимизируем модули, расширяем функциональность сайтов, обновляем дизайн.</p>
+                    <p>Экспертиза в Drupal, опыт 14 лет!</p>
+                </div>
+                
+                <div class="footer-contact">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-phone"></i> 8 800 222-26-73</p>
+                    <p><i class="fas fa-envelope"></i> info@drupal-coder.ru</p>
+                    <p><i class="fas fa-map-marker-alt"></i> г. Краснодар, Россия</p>
+                    <p><i class="fas fa-clock"></i> Пн-Пт: 9:00 - 18:00</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h3>Быстрые ссылки</h3>
+                    <ul>
+                        <li><a href="#services">Наши услуги</a></li>
+                        <li><a href="#features">Преимущества</a></li>
+                        <li><a href="#pricing">Тарифы</a></li>
+                        <li><a href="#team">Команда</a></li>
+                        <li><a href="#contact">Контакты</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2023 Drupal-coder. Все права защищены. Drupal является зарегистрированной торговой маркой Dries Buytaert.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const closeMenu = document.getElementById('closeMenu');
+        const overlay = document.getElementById('overlay');
+        const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+        
+        mobileMenuToggle.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        closeMenu.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        
+        overlay.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        
+        // Mobile Submenu Toggle
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Close other submenus
+                mobileMenuLinks.forEach(otherLink => {
+                    if (otherLink !== link) {
+                        otherLink.classList.remove('active');
+                        const otherSubmenuId = otherLink.getAttribute('data-submenu');
+                        const otherSubmenu = document.getElementById(otherSubmenuId + 'Submenu');
+                        if (otherSubmenu) {
+                            otherSubmenu.classList.remove('active');
+                        }
+                    }
+                });
+                
+                // Toggle current submenu
+                link.classList.toggle('active');
+                const submenuId = link.getAttribute('data-submenu');
+                const submenu = document.getElementById(submenuId + 'Submenu');
+                
+                if (submenu) {
+                    submenu.classList.toggle('active');
+                }
+            });
+        });
+        
+        // Testimonials Slider
+        const testimonialsSlider = document.getElementById('testimonialsSlider');
+        const testimonialsPrev = document.getElementById('testimonialsPrev');
+        const testimonialsNext = document.getElementById('testimonialsNext');
+        const testimonialsDots = document.querySelectorAll('.slider-dot');
+        let currentSlide = 0;
+        const totalSlides = document.querySelectorAll('#testimonialsSlider .slide').length;
+        
+        // Initialize dots
+        function updateDots() {
+            testimonialsDots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+        
+        // Go to specific slide
+        function goToSlide(slideIndex) {
+            if (slideIndex < 0) {
+                currentSlide = totalSlides - 1;
+            } else if (slideIndex >= totalSlides) {
+                currentSlide = 0;
+            } else {
+                currentSlide = slideIndex;
+            }
+            
+            testimonialsSlider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            updateDots();
+        }
+        
+        // Event listeners for slider controls
+        testimonialsPrev.addEventListener('click', () => {
+            goToSlide(currentSlide - 1);
+        });
+        
+        testimonialsNext.addEventListener('click', () => {
+            goToSlide(currentSlide + 1);
+        });
+        
+        // Event listeners for dots
+        testimonialsDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const slideIndex = parseInt(dot.getAttribute('data-slide'));
+                goToSlide(slideIndex);
+            });
+        });
+        
+        // Auto slide every 5 seconds
+        setInterval(() => {
+            goToSlide(currentSlide + 1);
+        }, 5000);
+        
+        // FAQ Accordion
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', () => {
+                // Close other answers
+                faqQuestions.forEach(otherQuestion => {
+                    if (otherQuestion !== question) {
+                        otherQuestion.classList.remove('active');
+                        otherQuestion.nextElementSibling.classList.remove('active');
+                    }
+                });
+                
+                // Toggle current answer
+                question.classList.toggle('active');
+                const answer = question.nextElementSibling;
+                answer.classList.toggle('active');
+            });
+        });
+        
+        // Form Submission with AJAX
+        const contactForm = document.getElementById('contactForm');
+        const formMessage = document.getElementById('formMessage');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Disable submit button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отправка...';
+            
+            // Get form data
+            const formData = new FormData(contactForm);
+            
+            try {
+                // Send form data to Formcarry
+                const response = await fetch('https://formcarry.com/s/kkKPet656A-', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    // Show success message
+                    formMessage.textContent = 'Спасибо! Ваша заявка отправлена. Мы свяжемся с вами в ближайшее время.';
+                    formMessage.className = 'form-message success';
+                    
+                    // Reset form
+                    contactForm.reset();
+                } else {
+                    throw new Error('Ошибка при отправке формы');
+                }
+            } catch (error) {
+                // Show error message
+                formMessage.textContent = 'Произошла ошибка при отправке формы. Пожалуйста, попробуйте еще раз или свяжитесь с нами по телефону.';
+                formMessage.className = 'form-message error';
+                console.error('Form submission error:', error);
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить заявку';
+                
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    formMessage.style.display = 'none';
+                }, 5000);
+            }
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    // Close mobile menu if open
+                    if (mobileMenu.classList.contains('active')) {
+                        mobileMenu.classList.remove('active');
+                        overlay.classList.remove('active');
+                        document.body.style.overflow = 'auto';
+                    }
+                    
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Video Background Simulation
+        // In a real project, you would use an actual video file
+        // For this example, we'll create a simulated video background with CSS
+        const videoBackground = document.querySelector('.video-background');
+        const videoOverlay = document.querySelector('.video-overlay');
+        
+        // Create a simulated video with gradient overlay
+        videoBackground.innerHTML = `
+            <div style="
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(45deg, #1a2980, #26d0ce);
+                opacity: 0.9;
+            "></div>
+            ${videoOverlay.outerHTML}
+        `;
+        
+        // Add a simple animation to the hero section
+        const heroContent = document.querySelector('.hero-content');
+        heroContent.style.opacity = '0';
+        heroContent.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            heroContent.style.transition = 'opacity 1s, transform 1s';
+            heroContent.style.opacity = '1';
+            heroContent.style.transform = 'translateY(0)';
+        }, 300);
+    </script>
+</body>
+</html>
